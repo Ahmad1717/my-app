@@ -8,6 +8,16 @@
 
 **Input**: User description: "I would like to build a basic expense tracking app (add, view, delete expenses). track personal expenses with amount, date, category, and description. simple dashboard showing recent expenses and basic totals. do not implement user auth as this is just a personal tracker for myself"
 
+## Clarifications
+
+### Session 2026-05-27
+
+- Q: What storage mechanism should be used to persist expense data between sessions? → A: localStorage
+- Q: How does the user navigate to see all recorded expenses beyond the dashboard's 10 most recent? → A: Pagination on dashboard
+- Q: How should expense amounts be displayed in the UI? → A: Hardcoded USD ($)
+- Q: Should dashboard spending totals reflect the current page only, or all expenses across all pages? → A: Current page only
+- Q: Should the delete action be accessible from the list or only from a detail view? → A: Inline on list row
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Add New Expense (Priority: P1)
@@ -36,9 +46,9 @@ The user opens the app and immediately sees a dashboard with their most recent e
 
 **Acceptance Scenarios**:
 
-1. **Given** the user has recorded expenses, **When** they view the dashboard, **Then** the 10 most recent expenses are listed with amount, date, category, and description.
-2. **Given** the user has recorded expenses, **When** they view the dashboard, **Then** a total spend figure is displayed that sums all recorded expenses.
-3. **Given** the user has recorded expenses across multiple categories, **When** they view the dashboard, **Then** a per-category spending breakdown is displayed.
+1. **Given** the user has recorded expenses, **When** they view the dashboard, **Then** expenses are listed with amount, date, category, and description in pages of 10, sorted by date descending. Pagination controls allow navigating to older entries.
+2. **Given** the user has recorded expenses, **When** they view the dashboard, **Then** a total spend figure is displayed that sums the expenses on the current page only.
+3. **Given** the user has recorded expenses across multiple categories, **When** they view the dashboard, **Then** a per-category spending breakdown is displayed reflecting the expenses on the current page only.
 4. **Given** the user has no expenses recorded, **When** they view the dashboard, **Then** an empty state message is shown encouraging them to add their first expense.
 
 ---
@@ -53,7 +63,7 @@ The user wants to remove an expense they recorded by mistake or no longer want t
 
 **Acceptance Scenarios**:
 
-1. **Given** the user is viewing their expense list, **When** they choose to delete a specific expense and confirm, **Then** the expense is removed from the list and totals update immediately.
+1. **Given** the user is viewing their expense list, **When** they click the delete button on a list row and confirm, **Then** the expense is removed from the list and page totals update immediately.
 2. **Given** the user initiates a delete action, **When** a confirmation prompt appears and they cancel, **Then** the expense is not deleted.
 
 ---
@@ -73,16 +83,16 @@ The user wants to remove an expense they recorded by mistake or no longer want t
 - **FR-002**: The system MUST validate that amount is a positive numeric value before saving an expense.
 - **FR-003**: The system MUST validate that date and category are provided before saving an expense.
 - **FR-004**: The user MUST be able to view a list of all recorded expenses.
-- **FR-005**: The user MUST be able to delete any existing expense, with a confirmation step before permanent removal.
-- **FR-006**: The dashboard MUST display the 10 most recent expenses sorted by date descending.
-- **FR-007**: The dashboard MUST display the total amount spent across all expenses.
-- **FR-008**: The dashboard MUST display a spending breakdown by category showing the total per category.
-- **FR-009**: The system MUST persist expense data between sessions so entries are not lost on page refresh or app restart.
+- **FR-005**: The user MUST be able to delete any existing expense directly from the paginated list row, with a confirmation step before permanent removal. No separate detail view is required.
+- **FR-006**: The dashboard MUST display expenses sorted by date descending in pages of 10, with pagination controls to navigate all recorded expenses.
+- **FR-007**: The dashboard MUST display the total amount spent across the expenses on the current page.
+- **FR-008**: The dashboard MUST display a spending breakdown by category showing the total per category for the expenses on the current page.
+- **FR-009**: The system MUST persist expense data using browser `localStorage` so entries are not lost on page refresh or app restart.
 - **FR-010**: Expense categories MUST be selectable from a predefined list: Food, Transport, Entertainment, Health, Housing, Shopping, and Other.
 
 ### Key Entities *(include if feature involves data)*
 
-- **Expense**: Represents a single spending event. Attributes: unique identifier, amount (positive decimal), date, category (one of the predefined list), description (free text, optional). An expense belongs to exactly one category.
+- **Expense**: Represents a single spending event. Attributes: unique identifier, amount (positive decimal, displayed as USD with `$` prefix), date, category (one of the predefined list), description (free text, optional). An expense belongs to exactly one category.
 - **Category**: A label used to group expenses. Predefined set: Food, Transport, Entertainment, Health, Housing, Shopping, Other.
 
 ## Success Criteria *(mandatory)*
@@ -93,15 +103,15 @@ The user wants to remove an expense they recorded by mistake or no longer want t
 - **SC-002**: The dashboard reflects accurate totals immediately (within 1 second) after an expense is added or deleted — no manual refresh required.
 - **SC-003**: 100% of recorded expenses are retrievable on subsequent visits without data loss.
 - **SC-004**: A user can delete an expense in under 30 seconds, including the confirmation step.
-- **SC-005**: The dashboard provides a complete spending summary (total + per-category) that matches the sum of all individual expense records.
+- **SC-005**: The dashboard spending summary (total + per-category) exactly matches the sum of the expenses displayed on the current page.
 
 ## Assumptions
 
 - This is a single-user personal tracker; no authentication, user accounts, or data sharing is required.
-- Expense data is stored and persisted on the same device/browser — no cloud synchronization or multi-device access is in scope.
-- All amounts are recorded in a single currency; multi-currency support is out of scope.
+- Expense data is stored in browser `localStorage` — no cloud synchronization or multi-device access is in scope. The ~5MB browser storage limit is acceptable for a personal tracker.
+- All amounts are recorded and displayed in USD (`$`); no currency field is stored. Multi-currency support is out of scope.
 - The predefined category list (Food, Transport, Entertainment, Health, Housing, Shopping, Other) covers typical personal spending — users cannot add custom categories in v1.
-- The dashboard "recent expenses" view shows up to 10 entries; a full expense list is accessible separately.
+- The dashboard expense list is paginated (10 per page), allowing the user to navigate all recorded expenses without a separate route.
 - Amount zero is considered invalid and should not be accepted.
 - Future-dated expenses are allowed (e.g., pre-logging a known upcoming cost).
 - Mobile responsiveness is desirable but the primary target is desktop/browser use.
