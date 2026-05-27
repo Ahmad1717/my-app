@@ -24,11 +24,11 @@ Deliver in priority order so each phase produces a working, testable increment:
 
 Goal: Establish the type layer and pure utilities that everything else imports.
 
-- [ ] T001 Create shared type definitions — `Expense` interface, `Category` union, `CATEGORIES` constant — in `lib/types.ts`
-- [ ] T002 [P] Create `src/server/categories.ts` exporting the `CATEGORIES` array and `isValidCategory(value: string): value is Category` type guard
-- [ ] T003 [P] Create `src/server/types.ts` defining `RawExpenseInput`, `ValidExpenseInput`, and `ParseResult<T>` types used by server-side validation
-- [ ] T004 [P] Create `lib/formatters.ts` exporting `formatCurrency(amount: number): string` that returns USD format (e.g. `$12.50`)
-- [ ] T005 Verify `tsconfig.json` path alias `@/*` resolves to project root so `@/src/server/...`, `@/lib/...`, and `@/components/...` imports resolve correctly; update `paths` if needed
+- [X] T001 Create shared type definitions — `Expense` interface, `Category` union, `CATEGORIES` constant — in `lib/types.ts`
+- [X] T002 [P] Create `src/server/categories.ts` exporting the `CATEGORIES` array and `isValidCategory(value: string): value is Category` type guard
+- [X] T003 [P] Create `src/server/types.ts` defining `RawExpenseInput`, `ValidExpenseInput`, and `ParseResult<T>` types used by server-side validation
+- [X] T004 [P] Create `lib/formatters.ts` exporting `formatCurrency(amount: number): string` that returns USD format (e.g. `$12.50`)
+- [X] T005 Verify `tsconfig.json` path alias `@/*` resolves to project root so `@/src/server/...`, `@/lib/...`, and `@/components/...` imports resolve correctly; update `paths` if needed
 
 ---
 
@@ -36,13 +36,13 @@ Goal: Establish the type layer and pure utilities that everything else imports.
 
 Goal: All server-side logic, localStorage utilities, and reusable UI primitives ready. Blocks all user story phases.
 
-- [ ] T006 [P] Create `src/server/expenses.ts` with `parseExpenseInput(data: RawExpenseInput): ParseResult<ValidExpenseInput>` (validates amount > 0, date parseable, category in CATEGORIES) and `buildExpense(input: ValidExpenseInput): Expense` (assigns `id` via `crypto.randomUUID()` and `createdAt` via `new Date().toISOString()`)
-- [ ] T007 [P] Create `lib/storage.ts` with browser-only localStorage utilities: `loadExpenses(): Expense[]` (returns `[]` on missing/corrupt data), `saveExpenses(expenses: Expense[]): void`, `addExpense(expense: Expense): void`, `removeExpense(id: string): void`. Add `/* client-only */` comment at top of file.
-- [ ] T008 Create `app/actions.ts` with `'use server'` file directive, importing from `src/server/expenses.ts` and `src/server/categories.ts`. Export `validateExpense(formData: FormData): Promise<ValidateExpenseResult>` and `validateDeleteId(id: string): Promise<ValidateDeleteResult>` with return types defined in the same file.
-- [ ] T009 Create `app/api/categories/route.ts` exporting `GET(): Response` that returns `Response.json({ categories: CATEGORIES })` using the array from `src/server/categories.ts`
-- [ ] T010 [P] Create `components/ui/button.tsx` — `"use client"` — exporting `ButtonProps` interface (variant: `'primary' | 'secondary' | 'danger'`, size: `'sm' | 'md'`, plus standard button HTML attrs) and a `Button` component using Tailwind CSS v4 classes; no inline `style` props
-- [ ] T011 [P] Create `components/ui/input.tsx` — `"use client"` — exporting `InputProps` interface (label: string, error?: string, plus standard input HTML attrs) and an `Input` component with label and optional error message slot
-- [ ] T012 [P] Create `components/ui/select.tsx` — `"use client"` — exporting `SelectProps` interface (label: string, options: string[], error?: string, plus standard select HTML attrs) and a `Select` component with label and optional error slot
+- [X] T006 [P] Create `src/server/expenses.ts` with `parseExpenseInput(data: RawExpenseInput): ParseResult<ValidExpenseInput>` (validates amount > 0, date parseable, category in CATEGORIES) and `buildExpense(input: ValidExpenseInput): Expense` (assigns `id` via `crypto.randomUUID()` and `createdAt` via `new Date().toISOString()`)
+- [X] T007 [P] Create `lib/storage.ts` with browser-only localStorage utilities: `loadExpenses(): Expense[]` (returns `[]` on missing/corrupt data), `saveExpenses(expenses: Expense[]): void`, `addExpense(expense: Expense): void`, `removeExpense(id: string): void`. Add `/* client-only */` comment at top of file.
+- [X] T008 Create `app/actions.ts` with `'use server'` file directive, importing from `src/server/expenses.ts` and `src/server/categories.ts`. Export `validateExpense(formData: FormData): Promise<ValidateExpenseResult>` and `validateDeleteId(id: string): Promise<ValidateDeleteResult>` with return types defined in the same file.
+- [X] T009 Create `app/api/categories/route.ts` exporting `GET(): Response` that returns `Response.json({ categories: CATEGORIES })` using the array from `src/server/categories.ts`
+- [X] T010 [P] Create `components/ui/button.tsx` — `"use client"` — exporting `ButtonProps` interface (variant: `'primary' | 'secondary' | 'danger'`, size: `'sm' | 'md'`, plus standard button HTML attrs) and a `Button` component using Tailwind CSS v4 classes; no inline `style` props
+- [X] T011 [P] Create `components/ui/input.tsx` — `"use client"` — exporting `InputProps` interface (label: string, error?: string, plus standard input HTML attrs) and an `Input` component with label and optional error message slot
+- [X] T012 [P] Create `components/ui/select.tsx` — `"use client"` — exporting `SelectProps` interface (label: string, options: string[], error?: string, plus standard select HTML attrs) and a `Select` component with label and optional error slot
 
 ---
 
@@ -52,15 +52,15 @@ Goal: All server-side logic, localStorage utilities, and reusable UI primitives 
 
 **Independent test**: Fill out the form with valid data (amount: 12.50, date: today, category: Food, description: "Lunch") → submit → expense appears in the list with correct values. Submit with missing amount → error message shown, expense not saved.
 
-- [ ] T013 [P] [US1] Create `app/_components/empty-state.tsx` — pure presentational component exporting `EmptyState` with an encouraging message to add a first expense; no props required
-- [ ] T014 [P] [US1] Create `app/_components/expense-row.tsx` — `"use client"` — exporting `ExpenseRowProps` interface (`expense: Expense`) and `ExpenseRow` component displaying amount (via `formatCurrency`), date, category, and description for a single list row. Delete button placeholder rendered as disabled (wired in US3 phase).
-- [ ] T015 [US1] Create `app/_components/expense-provider.tsx` — `"use client"` — exporting `ExpenseContext`, `useExpenses()` hook, and `ExpenseProvider` component. Reducer handles `INIT`, `ADD` actions. Reads localStorage via `loadExpenses()` in a `useEffect` on mount (dispatches `INIT`). Provides `expenses: Expense[]` and `dispatch` to consumers.
-- [ ] T016 [US1] Create `app/_components/expense-form.tsx` — `"use client"` — exporting `ExpenseFormProps` interface (`categories: string[]`) and `ExpenseForm` component. Uses `useTransition` to call `validateExpense(formData)` Server Action; on success calls `addExpense(result.expense)` (localStorage) and dispatches `ADD` to `ExpenseContext`; on failure displays per-field error messages. Shows pending state on submit button.
-- [ ] T017 [US1] Create `app/_components/expense-list.tsx` — `"use client"` — exporting `ExpenseListProps` interface (`expenses: Expense[]`) and `ExpenseList` component that maps over expenses and renders `ExpenseRow` for each. Shows `EmptyState` when array is empty. (Pagination added in US2 phase.)
-- [ ] T018 [US1] Create `app/_components/dashboard-client.tsx` — `"use client"` — exporting `DashboardClientProps` interface (`categories: string[]`, `initialPage: number`) and `DashboardClient` component. Consumes `useExpenses()` context, renders `ExpenseForm` and `ExpenseList` side by side.
-- [ ] T019 [US1] Update `app/page.tsx` — Server Component — fetch `GET /api/categories` and read `searchParams.page` (default 1), render `<ExpenseProvider><DashboardClient categories={...} initialPage={...} /></ExpenseProvider>`. Export `Metadata` for page title.
-- [ ] T020 [US1] Create `app/loading.tsx` — Server Component — renders a simple loading skeleton or spinner using Tailwind CSS v4; no `"use client"` directive
-- [ ] T021 [US1] Create `app/error.tsx` — `"use client"` — exports default `Error` component with `error: Error` and `reset: () => void` props; displays a meaningful error message and a retry button
+- [X] T013 [P] [US1] Create `app/_components/empty-state.tsx` — pure presentational component exporting `EmptyState` with an encouraging message to add a first expense; no props required
+- [X] T014 [P] [US1] Create `app/_components/expense-row.tsx` — `"use client"` — exporting `ExpenseRowProps` interface (`expense: Expense`) and `ExpenseRow` component displaying amount (via `formatCurrency`), date, category, and description for a single list row. Delete button placeholder rendered as disabled (wired in US3 phase).
+- [X] T015 [US1] Create `app/_components/expense-provider.tsx` — `"use client"` — exporting `ExpenseContext`, `useExpenses()` hook, and `ExpenseProvider` component. Reducer handles `INIT`, `ADD` actions. Reads localStorage via `loadExpenses()` in a `useEffect` on mount (dispatches `INIT`). Provides `expenses: Expense[]` and `dispatch` to consumers.
+- [X] T016 [US1] Create `app/_components/expense-form.tsx` — `"use client"` — exporting `ExpenseFormProps` interface (`categories: string[]`) and `ExpenseForm` component. Uses `useTransition` to call `validateExpense(formData)` Server Action; on success calls `addExpense(result.expense)` (localStorage) and dispatches `ADD` to `ExpenseContext`; on failure displays per-field error messages. Shows pending state on submit button.
+- [X] T017 [US1] Create `app/_components/expense-list.tsx` — `"use client"` — exporting `ExpenseListProps` interface (`expenses: Expense[]`) and `ExpenseList` component that maps over expenses and renders `ExpenseRow` for each. Shows `EmptyState` when array is empty. (Pagination added in US2 phase.)
+- [X] T018 [US1] Create `app/_components/dashboard-client.tsx` — `"use client"` — exporting `DashboardClientProps` interface (`categories: string[]`, `initialPage: number`) and `DashboardClient` component. Consumes `useExpenses()` context, renders `ExpenseForm` and `ExpenseList` side by side.
+- [X] T019 [US1] Update `app/page.tsx` — Server Component — fetch `GET /api/categories` and read `searchParams.page` (default 1), render `<ExpenseProvider><DashboardClient categories={...} initialPage={...} /></ExpenseProvider>`. Export `Metadata` for page title.
+- [X] T020 [US1] Create `app/loading.tsx` — Server Component — renders a simple loading skeleton or spinner using Tailwind CSS v4; no `"use client"` directive
+- [X] T021 [US1] Create `app/error.tsx` — `"use client"` — exports default `Error` component with `error: Error` and `reset: () => void` props; displays a meaningful error message and a retry button
 
 ---
 
@@ -70,10 +70,10 @@ Goal: All server-side logic, localStorage utilities, and reusable UI primitives 
 
 **Independent test**: Add 12 expenses of varied categories → dashboard shows 10 on page 1 (newest first), page total matches sum of page 1 expenses, category breakdown shows correct per-category sums for page 1, clicking next shows remaining 2 expenses.
 
-- [ ] T022 [P] [US2] Create `app/_components/dashboard-summary.tsx` — `"use client"` — exporting `DashboardSummaryProps` interface (`expenses: Expense[]`) and `DashboardSummary` component that computes and displays: page total via `formatCurrency`, and per-category totals (only categories with > 0 spend on current page)
-- [ ] T023 [P] [US2] Create `app/_components/pagination.tsx` — `"use client"` — exporting `PaginationProps` interface (`currentPage: number`, `totalPages: number`) and `Pagination` component that renders previous/next buttons and page indicator. Uses `useRouter` from `next/navigation` to push `?page=N` on navigation. Disables previous on page 1, next on last page.
-- [ ] T024 [US2] Update `app/_components/expense-list.tsx` — add pagination slice logic: accept `allExpenses: Expense[]` and `currentPage: number` props; sort by `date` desc then `createdAt` desc; slice to 10 per page; render `Pagination` below the list; compute `totalPages`
-- [ ] T025 [US2] Update `app/_components/dashboard-client.tsx` — integrate `DashboardSummary` with the current page's expense slice, pass `currentPage` and `allExpenses` to `ExpenseList`; derive sorted/sliced page expenses for summary
+- [X] T022 [P] [US2] Create `app/_components/dashboard-summary.tsx` — `"use client"` — exporting `DashboardSummaryProps` interface (`expenses: Expense[]`) and `DashboardSummary` component that computes and displays: page total via `formatCurrency`, and per-category totals (only categories with > 0 spend on current page)
+- [X] T023 [P] [US2] Create `app/_components/pagination.tsx` — `"use client"` — exporting `PaginationProps` interface (`currentPage: number`, `totalPages: number`) and `Pagination` component that renders previous/next buttons and page indicator. Uses `useRouter` from `next/navigation` to push `?page=N` on navigation. Disables previous on page 1, next on last page.
+- [X] T024 [US2] Update `app/_components/expense-list.tsx` — add pagination slice logic: accept `allExpenses: Expense[]` and `currentPage: number` props; sort by `date` desc then `createdAt` desc; slice to 10 per page; render `Pagination` below the list; compute `totalPages`
+- [X] T025 [US2] Update `app/_components/dashboard-client.tsx` — integrate `DashboardSummary` with the current page's expense slice, pass `currentPage` and `allExpenses` to `ExpenseList`; derive sorted/sliced page expenses for summary
 
 ---
 
@@ -83,8 +83,8 @@ Goal: All server-side logic, localStorage utilities, and reusable UI primitives 
 
 **Independent test**: Add an expense, click its delete button → confirm/cancel UI appears → click confirm → expense gone from list, page total updated. Repeat but click cancel → expense remains.
 
-- [ ] T026 [US3] Update `app/_components/expense-provider.tsx` — add `DELETE` action to reducer that filters out the expense by `id` and calls `removeExpense(id)` from `lib/storage.ts`; export `DeleteAction` type
-- [ ] T027 [US3] Update `app/_components/expense-row.tsx` — replace placeholder delete button with a two-step inline confirmation: first click shows "Confirm" + "Cancel" buttons; confirm calls `validateDeleteId(expense.id)` Server Action and on success dispatches `DELETE` to `ExpenseContext`; cancel resets to single delete button; uses `useTransition` for pending state
+- [X] T026 [US3] Update `app/_components/expense-provider.tsx` — add `DELETE` action to reducer that filters out the expense by `id` and calls `removeExpense(id)` from `lib/storage.ts`; export `DeleteAction` type
+- [X] T027 [US3] Update `app/_components/expense-row.tsx` — replace placeholder delete button with a two-step inline confirmation: first click shows "Confirm" + "Cancel" buttons; confirm calls `validateDeleteId(expense.id)` Server Action and on success dispatches `DELETE` to `ExpenseContext`; cancel resets to single delete button; uses `useTransition` for pending state
 
 ---
 
